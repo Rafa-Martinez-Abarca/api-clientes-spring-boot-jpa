@@ -433,5 +433,101 @@ public class ClienteControllerTest {
         .andExpect(status().isConflict());
     }
 
+    @Test
+    void actualizarClienteConEmailInvalido() throws Exception {
+
+        mockMvc.perform(put("/clientes/{id}", clienteGuardado)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                            {
+                                
+                                "nombre": "carlos",
+                                "email": "hola"
+                            }
+                        """))
+                .andExpect(status().isBadRequest());
+
+    }
+
+    @Test
+    void actualizarClienteConNombreDemasiadoLargo() throws Exception {
+        String nombre = "C".repeat(101);
+        mockMvc.perform(put("/clientes/{id}", clienteGuardado)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                            {
+                                
+                                "nombre": "%s",
+                                "email": "rosa@gmail.com"
+                            }
+                        """.formatted(nombre)))
+                .andExpect(status().isBadRequest());
+
+    }
+
+    @Test
+    void actualizarClienteConNombreLongitudMaxima() throws Exception {
+        String nombre = "C".repeat(100);
+        mockMvc.perform(put("/clientes/{id}", clienteGuardado)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                            {
+                                
+                                "nombre": "%s",
+                                "email": "rosa@gmail.com"
+                            }
+                        """.formatted(nombre)))
+                .andExpect(status().isNoContent());
+
+                 mockMvc.perform(get("/clientes/{id}", clienteGuardado))
+                 .andExpect(jsonPath("$.nombre").value(nombre))
+                .andExpect(status().isOk());
+
+    }
+
+     @Test
+    void actualizarClienteConEmailDemasiadoLargo() throws Exception {
+        String email = "a".repeat(64) + "@"
+             + "c".repeat(63) + "."
+             + "b".repeat(18) + ".com";
+        mockMvc.perform(put("/clientes/{id}", clienteGuardado)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                            {
+                                
+                                "nombre": "Rosa",
+                                "email": "%s"
+                            }
+                        """.formatted(email)))
+                .andExpect(status().isBadRequest());
+
+                 mockMvc.perform(get("/clientes/{id}", clienteGuardado))
+                 .andExpect(jsonPath("$.email").value("leo@sas"))
+                .andExpect(status().isOk());
+
+    }
+     @Test
+    void actualizarClienteConEmailLongitudMaxima() throws Exception {
+        String email = "a".repeat(64) + "@"
+             + "c".repeat(63) + "."
+             + "b".repeat(17) + ".com";
+        mockMvc.perform(put("/clientes/{id}", clienteGuardado)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                            {
+                                
+                                "nombre": "Rosa",
+                                "email": "%s"
+                            }
+                        """.formatted(email)))
+                .andExpect(status().isNoContent());
+
+                 mockMvc.perform(get("/clientes/{id}", clienteGuardado))
+                 .andExpect(jsonPath("$.email").value(email))
+                .andExpect(status().isOk());
+
+    }
+
+
     
 }

@@ -13,6 +13,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
+import jakarta.validation.Valid;
 
 // Recibe peticiones HTTP y devuelve los resultados como JSON.
 @RestController
@@ -186,12 +187,8 @@ public class ClienteController {
     // Valida nombre y email antes de actualizar ambos datos.
     @PutMapping("/clientes/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void cambiarEmailYNombreRequest(@PathVariable int id, @RequestBody ActualizarClienteRequest solicitud) {
-        if((solicitud.getNombre() == null || solicitud.getNombre().isBlank()) || (solicitud.getEmail() == null || solicitud.getEmail().isBlank())){
-            throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Campo vacío o nulo");
-            
-        }
+    public void cambiarEmailYNombreRequest(@PathVariable int id, @RequestBody @Valid ActualizarClienteRequest  solicitud) {
+        
         try {
             boolean actualizado = clienteService.actualizarCliente(id, solicitud.getNombre(), solicitud.getEmail());
         
